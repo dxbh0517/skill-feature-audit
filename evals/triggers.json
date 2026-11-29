@@ -1,0 +1,25 @@
+{
+  "should_trigger": [
+    "re-evaluate all the features and tell me what's broken",
+    "make sure each feature is working as intended",
+    "audit the app before launch, every feature end to end",
+    "check everything works after the big refactor",
+    "what's broken in the app right now?",
+    "recommendations aren't showing up and the stats page no longer loads, can you go through all the features?",
+    "suggestions not visible anywhere and price alerts never fire — check the whole app",
+    "go through every route and API in this repo and verify each one actually works",
+    "run a feature audit and diff it against last month's"
+  ],
+  "should_not_trigger": [
+    "review this PR for bugs",
+    "the login button throws a 500, fix it",
+    "check the layout on mobile and tablet widths",
+    "make the dashboard look less generic",
+    "run an SEO audit on the marketing site",
+    "do a security review of the auth code",
+    "write unit tests for the cart reducer",
+    "ship it and merge once CI is green",
+    "orchestrate this refactor across cheaper models",
+    "audit our npm dependencies for vulnerabilities"
+  ]
+}

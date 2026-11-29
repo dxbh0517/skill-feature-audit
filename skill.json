@@ -1,0 +1,11 @@
+{
+  "name": "feature-audit",
+  "title": "Feature Audit",
+  "tagline": "Check every feature of an app end to end and get a pass/broken/partial table with evidence.",
+  "category": "qa",
+  "version": "1.0.0",
+  "harnesses": ["claude-code", "codex", "cursor", "t3-code"],
+  "requires": ["python3>=3.8"],
+  "works_with": ["responsive-qa", "design-pass", "ship", "signalbox"],
+  "triggers": ["audit the app", "check everything works", "what's broken", "re-evaluate all the features", "make sure each feature is working as intended"]
+}
