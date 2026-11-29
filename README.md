@@ -1,5 +1,7 @@
 # feature-audit
 
+[![skills.sh](https://skills.sh/b/dxbh0517/skill-feature-audit)](https://skills.sh/dxbh0517/skill-feature-audit)
+
 An agent skill that answers "does everything in this app still work?" It builds an
 inventory of the app's pages, API endpoints, background jobs, and database tables,
 groups them into features a user would name, checks each one in the browser or against
