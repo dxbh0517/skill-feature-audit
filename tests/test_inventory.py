@@ -58,6 +58,7 @@ class NextAppRouter(Base):
         "app/shop/[...parts]/page.tsx": "export default function Shop() {}",
         "app/@modal/login/page.tsx": "export default function M() {}",
         "app/_components/page.tsx": "export default function Private() {}",
+        "app/(.photo)/page.tsx": "export default function Photo() {}",
         "app/dashboard/layout.tsx": "export default function L() {}",
         "app/api/users/[id]/route.ts": """
             export async function GET() {}
@@ -81,6 +82,10 @@ class NextAppRouter(Base):
         api = self.api()
         self.assertEqual(api["/api/users/[id]"], ["DELETE", "GET"])
         self.assertEqual(api["/api/auth/[...nextauth]"], ["GET", "POST"])
+
+    def test_intercept_group_is_root(self):
+        entry = [r for r in self.inv["pages"] if r["file"] == os.path.join("app", "(.photo)", "page.tsx")]
+        self.assertEqual([r["route"] for r in entry], ["/"])
 
     def test_axios_client_calls_are_not_endpoints(self):
         self.assertNotIn("/users/me", self.api())
@@ -187,6 +192,40 @@ class RemixFlatRoutes(Base):
     def test_folder_route_not_seen_as_next_route_handler(self):
         self.assertNotIn("/settings.profile", self.api())
         self.assertEqual(self.inv["frameworks"], ["Remix / React Router"])
+
+
+class NextAppRoutesFolder(Base):
+    files = {
+        "next.config.js": "module.exports = {}",
+        "app/routes/page.tsx": "export default function R() {}",
+        "app/routes/route.ts": "export async function GET() {}",
+    }
+
+    def test_next_handles_app_routes(self):
+        self.assertEqual(self.pages(), {"/routes"})
+        self.assertEqual(self.api(), {"/routes": ["GET"]})
+        self.assertNotIn("Remix / React Router", self.inv["frameworks"])
+
+
+class RemixWithPackageJson(Base):
+    files = {
+        "next.config.js": "module.exports = {}",
+        "package.json": '{"dependencies": {"@remix-run/react": "2"}}',
+        "app/routes/about.tsx": "export default function A() {}",
+    }
+
+    def test_remix_deps_win(self):
+        self.assertEqual(self.pages(), {"/about"})
+        self.assertIn("Remix / React Router", self.inv["frameworks"])
+
+
+class DeepConfig(unittest.TestCase):
+    def test_config_found_at_depth(self):
+        tmp = make_app({"packages/foo/apps/web/next.config.mjs": "export default {}"})
+        try:
+            self.assertIn("Next.js", inventory.config_frameworks(tmp.name))
+        finally:
+            tmp.cleanup()
 
 
 class ServerHandlers(Base):

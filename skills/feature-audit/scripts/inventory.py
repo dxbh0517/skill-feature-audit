@@ -117,13 +117,40 @@ def config_frameworks(root):
     found = set()
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in SKIP and not d.startswith(".")]
-        if os.path.relpath(dirpath, root).count(os.sep) >= 2:
+        if os.path.relpath(dirpath, root).count(os.sep) >= 5:
             dirnames[:] = []
         for f in filenames:
             for k, v in CONFIGS.items():
                 if f.startswith(k):
                     found.add(v)
     return found
+
+
+def uses_remix(approot, cache={}):
+    """Whether app/routes/ under approot is Remix / React Router rather than Next.js."""
+    if approot in cache:
+        return cache[approot]
+    try:
+        names = os.listdir(approot)
+    except OSError:
+        names = []
+    if any(n.startswith(("remix.config", "react-router.config")) for n in names):
+        result = True
+    else:
+        deps = {}
+        try:
+            with open(os.path.join(approot, "package.json"), encoding="utf-8") as fh:
+                pkg = json.load(fh)
+            for k in ("dependencies", "devDependencies"):
+                deps.update(pkg.get(k) or {})
+        except (OSError, ValueError, AttributeError):
+            pass
+        if any(d.startswith("@remix-run/") or d in ("react-router", "@react-router/dev") for d in deps):
+            result = True
+        else:
+            result = not any(n.startswith("next.config") for n in names)
+    cache[approot] = result
+    return result
 
 
 def scan(root):
@@ -140,7 +167,8 @@ def scan(root):
 
         # Remix / React Router file routes (app/routes/...)
         ri = len(parts) - 1 - parts[::-1].index("routes") if "routes" in parts[:-1] else -1
-        if ri >= 1 and parts[ri - 1] == "app" and fname.endswith(PAGE_EXT) and not fname.startswith("+"):
+        if (ri >= 1 and parts[ri - 1] == "app" and fname.endswith(PAGE_EXT) and not fname.startswith("+")
+                and uses_remix(os.path.join(root, *parts[:ri - 1]))):
             route = remix_route(parts[ri + 1:])
             if route is not None:
                 inv["frameworks"].add("Remix / React Router")
